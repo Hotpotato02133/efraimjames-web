@@ -58,6 +58,23 @@ function App() {
     trackEvent('pageview', { path: location.pathname });
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (location.pathname.startsWith('/admin')) return;
+
+    if (location.pathname === '/' && location.hash) {
+      const targetId = location.hash.slice(1);
+      const frameId = requestAnimationFrame(() => {
+        const element = document.getElementById(targetId);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+      return () => cancelAnimationFrame(frameId);
+    }
+
+    window.scrollTo(0, 0);
+  }, [location.pathname, location.hash]);
+
   return (
     <div className={`min-h-screen transition-all duration-1000 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}>
       <Routes>

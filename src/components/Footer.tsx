@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Github, Linkedin, Palette } from 'lucide-react';
 import { useContent } from '../hooks/useContent';
 import { getSiteSettings } from '../lib/content';
@@ -6,6 +6,7 @@ import { fallbackSiteSettings } from '../data/fallback';
 
 const Footer = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const settings = useContent(getSiteSettings, fallbackSiteSettings);
 
   const socialLinks = [
@@ -25,6 +26,8 @@ const Footer = () => {
     if (href.startsWith('/')) {
       // Navigate to page
       navigate(href);
+    } else if (location.pathname !== '/' && href.startsWith('#')) {
+      navigate('/' + href);
     } else {
       // Scroll to section
       const element = document.querySelector(href);

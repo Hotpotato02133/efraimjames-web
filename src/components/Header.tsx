@@ -19,8 +19,8 @@ const Header = () => {
   ];
 
   const handleNavClick = (href: string) => {
-    // If we're on contact page and trying to navigate to a section, go to home first
-    if (location.pathname === '/contact' && href.startsWith('#')) {
+    // If we're not on the home page and trying to navigate to a section, go to home first
+    if (location.pathname !== '/' && href.startsWith('#')) {
       navigate('/' + href);
     } else {
       const element = document.querySelector(href);
@@ -37,7 +37,12 @@ const Header = () => {
   };
 
   const handleLogoClick = () => {
-    navigate('/');
+    if (location.pathname !== '/') {
+      navigate('/');
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    setIsMenuOpen(false);
   };
 
   return (
