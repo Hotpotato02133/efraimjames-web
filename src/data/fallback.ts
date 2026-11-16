@@ -51,7 +51,7 @@ export const fallbackProjects: Project[] = [
     image: damsProject,
     tags: ['React', 'TypeScript', 'TailwindCSS', 'OCR', 'Document Management', 'Web App'],
     category: 'Fullstack Project',
-    link: '#',
+    link: 'https://digitalarchive.alwaysdata.net/',
     year: '2026',
     client: 'University Registrar',
     role: 'Fullstack Developer',

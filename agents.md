@@ -209,7 +209,7 @@ export const getRelatedProjects: (currentId: string, category: string, limit?: n
 
 | id | Title | Category | Year | Image | Link | Featured |
 |---|---|---|---|---|---|---|
-| `digital-archiving-management-system` | Digital Archiving Management System | Fullstack Project | 2025 | DAMS Project.jpg | `#` | ✅ (Featured) |
+| `digital-archiving-management-system` | Digital Archiving Management System | Fullstack Project | 2025 | DAMS Project.jpg | digitalarchive.alwaysdata.net | ✅ (Featured) |
 | `zion-shop` | Zion Shop | Fullstack Project | 2026 | Zion Shop.jpg | zion-shop-znej.vercel.app | ✅ (Featured) |
 | `personal-website` | Personal Website | Fullstack Project | 2026 | portfolio.jpg | efraimjames-web.vercel.app | ✅ (Featured) |
 | `facundo` | Facundo Booking | Fullstack Project | 2024 | Facundo-cover.png | fcvndo.com | Collaborative |
