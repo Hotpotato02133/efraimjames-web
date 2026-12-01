@@ -21,7 +21,7 @@ import facundoProject from '../assets/Facundo-cover.png';
 import leaflyProject from '../assets/Leafly-cover.png';
 import damsProject from '../assets/DAMS Project.jpg';
 import zionShopProject from '../assets/Zion Shop.jpg';
-import portfolioProject from '../assets/portfolio.jpg';
+import smileProject from '../assets/Smile Project.jpg';
 
 import yolkLogo from '../assets/yolk-logo.png';
 import inspoLogo from '../assets/inspo-logo.png';
@@ -43,18 +43,18 @@ import type {
 
 export const fallbackProjects: Project[] = [
   {
-    id: 'digital-archiving-management-system',
-    title: 'Digital Archiving Management System',
-    cardTitle: 'DAMS',
-    description: 'A university registrar web app that scans student documents, extracts text via OCR, and stores them in a searchable archive.',
-    fullDescription: 'Digital Archiving Management System is a university registrar web application that scans student documents, extracts text via Optical Character Recognition (OCR), and securely stores them in an indexed, searchable archive. Built as a solo project, it eliminates administrative paper bottlenecks with automated text extraction, instant keyword search, and systematic academic record organization.',
-    image: damsProject,
-    tags: ['React', 'TypeScript', 'TailwindCSS', 'OCR', 'Document Management', 'Web App'],
+    id: 'smile',
+    title: 'Smile Dental Scheduling SaaS',
+    cardTitle: 'Smile',
+    description: 'A multi tenant dental scheduling and practice management SaaS solving simultaneous dentist and chair allocation, sterilization buffers, live slot locking, and interactive 32 tooth clinical charting.',
+    fullDescription: 'Smile is a multi tenant dental practice management and real time appointment scheduling SaaS designed across five role tailored portals for patients, front desk staff, dentists, clinic administrators, and super admins. Built as a TypeScript monorepo with Next.js 16, NestJS 11, PostgreSQL 16, Redis 7, Socket.IO, and Cloudflare R2, it eliminates double bookings through atomic Redis Lua slot locks and PostgreSQL GiST exclusion constraints, while offering an interactive 32 tooth SVG odontogram and private clinical imaging vault.',
+    image: smileProject,
+    tags: ['Next.js 16', 'NestJS 11', 'PostgreSQL 16', 'Redis 7', 'Socket.IO', 'Cloudflare R2', 'Clerk', 'TypeScript'],
     category: 'Fullstack Project',
-    link: 'https://digitalarchive.alwaysdata.net/',
+    link: 'https://smile-vert-eight.vercel.app',
     year: '2026',
-    client: 'University Registrar',
-    role: 'Fullstack Developer',
+    client: 'Solo SaaS Product',
+    role: 'Solo Full Stack Engineer & Architect',
     section: 'featured',
     displayOrder: 0,
   },
@@ -74,17 +74,17 @@ export const fallbackProjects: Project[] = [
     displayOrder: 1,
   },
   {
-    id: 'personal-website',
-    title: 'Personal Website',
-    cardTitle: 'Portfolio',
-    description: 'A modern fullstack developer portfolio and CMS platform featuring an admin control center, custom dashboard analytics, live content management, and responsive bento architecture.',
-    fullDescription: 'Personal Website is a modern fullstack developer portfolio and headless CMS platform designed and built from the ground up to showcase engineering and UI/UX capabilities. It features a secure authenticated admin panel (/admin), a custom privacy-friendly analytics dashboard tracking traffic, sessions, referrers, and conversion metrics via Vercel serverless functions, and a live CMS for managing projects, work history timeline, hero toolkit marquee, and custom page sections with Supabase Postgres, Auth, and Storage. Designed with React 18, TypeScript, Tailwind CSS, and Framer Motion, it delivers high performance, zero layout shift, and resilient offline fallback architecture.',
-    image: portfolioProject,
-    tags: ['React', 'TypeScript', 'TailwindCSS', 'Supabase', 'CMS Admin Panel', 'Analytics Dashboard', 'Vercel Functions'],
+    id: 'digital-archiving-management-system',
+    title: 'Digital Archiving Management System',
+    cardTitle: 'DAMS',
+    description: 'A university registrar web app that scans student documents, extracts text via OCR, and stores them in a searchable archive.',
+    fullDescription: 'Digital Archiving Management System is a university registrar web application that scans student documents, extracts text via Optical Character Recognition (OCR), and securely stores them in an indexed, searchable archive. Built as a solo project, it eliminates administrative paper bottlenecks with automated text extraction, instant keyword search, and systematic academic record organization.',
+    image: damsProject,
+    tags: ['React', 'TypeScript', 'TailwindCSS', 'OCR', 'Document Management', 'Web App'],
     category: 'Fullstack Project',
-    link: 'https://efraimjames-web.vercel.app/',
+    link: 'https://digitalarchive.alwaysdata.net/',
     year: '2026',
-    client: 'Personal Project',
+    client: 'University Registrar',
     role: 'Fullstack Developer',
     section: 'featured',
     displayOrder: 2,

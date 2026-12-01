@@ -107,7 +107,7 @@ Aceternity-style **bento grid** (`components/ui/bento-grid.tsx`: `BentoGrid` + `
 The section also has a faint masked grid backdrop. Keep copy aligned with the Hero/WorkHistory content.
 
 ### `Projects.tsx` (Personal Projects)
-- Filters `projects` by `section === 'featured'`: **Digital Archiving Management System, Zion Shop, Personal Website**.
+- Filters `projects` by `section === 'featured'`: **Smile Dental Scheduling SaaS, Zion Shop, Digital Archiving Management System**.
 - 3-column responsive grid on lg+ (2-column on md with 3rd card spanning); 400 px image cards with a glassmorphism info box (title + category + `ArrowUpRight`); each card is a `<Link>` to `/project/:id`. Image zooms on hover.
 
 ### `CollaborativeProjects.tsx` (Team Projects)
@@ -116,7 +116,7 @@ The section also has a faint masked grid backdrop. Keep copy aligned with the He
 - Sub-headline/description: "Emphasizes collaboration and teamwork. A good option if you want to highlight how you worked alongside other developers."
 
 ### `OtherProjects.tsx`
-- Every project **not** in the featured or collaborative list (excludes Digital Archiving Management System, Zion Shop, Personal Website, Facundo Booking, and Broadheader).
+- Every project **not** in the featured or collaborative list (excludes Smile Dental Scheduling SaaS, Zion Shop, Digital Archiving Management System, Facundo Booking, and Broadheader).
 - Shows OFBank Mobile at first; a **View All Projects / Show Less Work** toggle reveals the rest of the projects. Same card design as `Projects`.
 
 ### `LetsTalkMarquee.tsx`
@@ -209,9 +209,9 @@ export const getRelatedProjects: (currentId: string, category: string, limit?: n
 
 | id | Title | Category | Year | Image | Link | Featured |
 |---|---|---|---|---|---|---|
-| `digital-archiving-management-system` | Digital Archiving Management System | Fullstack Project | 2025 | DAMS Project.jpg | digitalarchive.alwaysdata.net | ✅ (Featured) |
+| `smile` | Smile Dental Scheduling SaaS | Fullstack Project | 2026 | Smile Project.jpg | smile-vert-eight.vercel.app | ✅ (Featured) |
 | `zion-shop` | Zion Shop | Fullstack Project | 2026 | Zion Shop.jpg | zion-shop-znej.vercel.app | ✅ (Featured) |
-| `personal-website` | Personal Website | Fullstack Project | 2026 | portfolio.jpg | efraimjames-web.vercel.app | ✅ (Featured) |
+| `digital-archiving-management-system` | Digital Archiving Management System | Fullstack Project | 2025 | DAMS Project.jpg | digitalarchive.alwaysdata.net | ✅ (Featured) |
 | `facundo` | Facundo Booking | Fullstack Project | 2024 | Facundo-cover.png | fcvndo.com | Collaborative |
 | `broadheader` | Broadheader | Fullstack Project | 2024 | Broadheader.jpg | broadheader.com | Collaborative |
 | `ofbank-mobile` | OFBank Mobile | UI/UX Design | 2023 | service-3a.jpg | Behance | |
