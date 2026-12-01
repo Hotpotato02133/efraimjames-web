@@ -8,7 +8,8 @@ import { fallbackProjects } from '../data/fallback';
 import { trackEvent } from '../lib/analytics';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import SmileCaseStudy from '../components/SmileCaseStudy';
+import ProjectCaseStudy from '../components/ProjectCaseStudy';
+import { PROJECT_CASE_STUDIES } from '../data/caseStudies';
 
 const ProjectDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -16,6 +17,7 @@ const ProjectDetails = () => {
   const projects = useContent(getProjects, fallbackProjects);
   const project = id ? getProjectById(projects, id) : undefined;
   const relatedProjects = project ? getRelatedProjects(projects, project.id, project.category) : [];
+  const caseStudy = project ? PROJECT_CASE_STUDIES[project.id] : undefined;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -60,9 +62,9 @@ const ProjectDetails = () => {
           </div>
         </div>
 
-        {project.id === 'smile' ? (
+        {caseStudy ? (
           <>
-            <SmileCaseStudy project={project} />
+            <ProjectCaseStudy project={project} caseStudy={caseStudy} />
             {relatedProjects.length > 0 && (
               <div className="container mx-auto px-4 md:px-6">
                 <motion.div

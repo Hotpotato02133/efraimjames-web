@@ -2,38 +2,12 @@ import { motion } from 'framer-motion';
 import { ExternalLink, Calendar, User, Briefcase } from 'lucide-react';
 import { trackEvent } from '../lib/analytics';
 import type { Project } from '../lib/types';
+import type { ProjectCaseStudyContent } from '../data/caseStudies';
 
-interface SmileCaseStudyProps {
+interface ProjectCaseStudyProps {
   project: Project;
+  caseStudy: ProjectCaseStudyContent;
 }
-
-const PORTAL_HIGHLIGHTS = [
-  {
-    role: 'Patient Portal',
-    summary:
-      'Patients browse verified clinics, complete a four step branded booking flow with live slot holds, register family dependents such as children or senior parents, submit allergy and medical intake forms, and export confirmed bookings to their calendar.',
-  },
-  {
-    role: 'Front Desk Command Center',
-    summary:
-      'Receptionists manage a color coded master calendar, move arriving patients through a live check in board from scheduled to in chair to completed, register walk in visits without requiring accounts, and notify waitlisted patients when cancellations occur.',
-  },
-  {
-    role: 'Dentist Clinical Workspace',
-    summary:
-      'Clinicians work chairside with prominent medical allergy alert banners, an interactive 32 tooth SVG odontogram covering all five anatomical surfaces, a private X ray and intraoral photo vault, and one click six month hygiene recall scheduling.',
-  },
-  {
-    role: 'Clinic Admin Console',
-    summary:
-      'Clinic owners configure branding, operating hours, dentist weekly shifts and time off, operatory chair capabilities, dental service catalogs with sterilization turnaround times, staff invitations, plan limits, and clinic analytics.',
-  },
-  {
-    role: 'Super Admin Workspace',
-    summary:
-      'Platform administrators onboard new clinic tenants, manage subscription tiers, record local Philippine payments through GCash, Maya, bank transfer, or cash with generated invoices, inspect clinics in read only support mode, and review immutable audit logs.',
-  },
-];
 
 const fadeUp = {
   initial: { opacity: 0, y: 18 },
@@ -42,7 +16,7 @@ const fadeUp = {
   transition: { duration: 0.45 },
 };
 
-const SmileCaseStudy = ({ project }: SmileCaseStudyProps) => {
+const ProjectCaseStudy = ({ project, caseStudy }: ProjectCaseStudyProps) => {
   return (
     <div>
       {/* Hero Image */}
@@ -127,9 +101,11 @@ const SmileCaseStudy = ({ project }: SmileCaseStudyProps) => {
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">
               Overview
             </h2>
-            <p className="text-lg text-slate-600 leading-relaxed">
-              Smile is a multi tenant dental practice management and real time appointment scheduling platform built for modern clinics. Unlike generic booking calendars that treat time as a simple personal schedule, Smile models the real clinical and operational workflows of a dental practice across five dedicated portals for patients, receptionists, dentists, clinic administrators, and platform super admins.
-            </p>
+            <div className="space-y-4 text-lg text-slate-600 leading-relaxed">
+              {caseStudy.overview.map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
+            </div>
           </motion.section>
 
           {/* Section 2: What is the problem? */}
@@ -138,12 +114,9 @@ const SmileCaseStudy = ({ project }: SmileCaseStudyProps) => {
               What is the problem?
             </h2>
             <div className="space-y-4 text-lg text-slate-600 leading-relaxed">
-              <p>
-                Generic appointment apps only check whether a single person is free. In a real dental clinic, a procedure can only happen when both an eligible dentist and an equipped operatory chair are available at the same time, followed by a mandatory sterilization interval before the next patient is seated. Ignoring chair matching or disinfection buffers creates constant scheduling collisions and waiting room delays.
-              </p>
-              <p>
-                Clinics also struggle with double booking race conditions when two patients select the same time slot while filling out intake forms, alongside fragmented paper charts and unencrypted folders for sensitive dental X rays. In addition, many local practices prefer paying software subscriptions through GCash, Maya, or bank transfer rather than international credit cards.
-              </p>
+              {caseStudy.problem.map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
             </div>
           </motion.section>
 
@@ -153,25 +126,22 @@ const SmileCaseStudy = ({ project }: SmileCaseStudyProps) => {
               The solution
             </h2>
             <div className="space-y-4 text-lg text-slate-600 leading-relaxed">
-              <p>
-                Smile introduces a dual resource scheduling engine that evaluates clinic hours, dentist shifts, time off blocks, operatory chair capabilities, and procedure plus sterilization turnaround times together as one contiguous interval.
-              </p>
-              <p>
-                To eliminate double bookings completely, the platform combines two layers of concurrency protection. Selecting a time slot acquires an atomic five minute soft lock through a Redis Lua script and immediately hides the slot from competing browsers over Socket.IO. When the patient confirms, the booking commits inside a PostgreSQL transaction protected by row locks and GiST exclusion constraints, mathematically preventing overlapping dentist or chair schedules.
-              </p>
+              {caseStudy.solution.map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
             </div>
           </motion.section>
 
-          {/* Section 4: Key features across five portals */}
+          {/* Section 4: Key features */}
           <motion.section {...fadeUp} className="mb-12 pt-10 border-t border-slate-200/80">
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-6">
-              Key features across five portals
+              {caseStudy.featuresHeading}
             </h2>
             <div className="space-y-6">
-              {PORTAL_HIGHLIGHTS.map((item) => (
-                <div key={item.role}>
+              {caseStudy.features.map((item) => (
+                <div key={item.title}>
                   <h3 className="text-lg font-bold text-slate-900 mb-1.5">
-                    {item.role}
+                    {item.title}
                   </h3>
                   <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
                     {item.summary}
@@ -181,18 +151,15 @@ const SmileCaseStudy = ({ project }: SmileCaseStudyProps) => {
             </div>
           </motion.section>
 
-          {/* Section 5: Architecture and security */}
+          {/* Section 5: Architecture and engineering highlights */}
           <motion.section {...fadeUp} className="mb-12 pt-10 border-t border-slate-200/80">
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">
               Architecture and engineering highlights
             </h2>
             <div className="space-y-4 text-lg text-slate-600 leading-relaxed">
-              <p>
-                Smile began as a rapid prototype on Next.js and Convex, then was rearchitected into a TypeScript Turborepo monorepo with Next.js 16 on the frontend, NestJS 11 on the backend, and a shared validation and scheduling math package. Moving to PostgreSQL 16 with Prisma 6 and Redis 7 unlocked database enforced exclusion constraints, reliable SQL analytics aggregations, Swagger API documentation, and Docker portability while preserving the frontend experience through TanStack Query and Socket.IO event invalidation.
-              </p>
-              <p>
-                Every protected endpoint verifies the Clerk session token and derives tenant access directly from PostgreSQL so no client can cross clinic boundaries. Public booking routes expose zero patient health information, while clinical X rays are compressed in the browser to WebP, verified on Cloudflare R2 for size compliance, and served exclusively through short lived presigned URLs. Automated Jest and Supertest suites verify authentication, tenant isolation, storage quotas, and five way simultaneous booking races that consistently yield one confirmed appointment and four conflict responses.
-              </p>
+              {caseStudy.architecture.map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
             </div>
           </motion.section>
 
@@ -234,4 +201,4 @@ const SmileCaseStudy = ({ project }: SmileCaseStudyProps) => {
   );
 };
 
-export default SmileCaseStudy;
+export default ProjectCaseStudy;
