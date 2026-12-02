@@ -2,14 +2,30 @@
 
 Personal portfolio website of **Efraim James Talucod**, a Fullstack & Software Engineer with a UI/UX design background based in Zamboanga City, Philippines.
 
+**[🌐 Live Portfolio](https://efraimjames-web.vercel.app)** · **[📬 Contact](https://efraimjames-web.vercel.app/contact)** · **[💼 LinkedIn](https://www.linkedin.com/in/efraim-james-talucod-065959244/)** · **[🎨 Behance](https://www.behance.net/efraimjames)**
+
+[![Efraim James Portfolio Hero](docs/screenshots/hero.png)](https://efraimjames-web.vercel.app)
+
 Built with React, TypeScript, Tailwind CSS, and Supabase, this repository powers both the public portfolio experience and a private admin CMS with built-in, privacy-friendly analytics.
+
+---
+
+## 🖼️ Preview
+
+| Selected Projects | Project Case Study |
+| :---: | :---: |
+| ![Selected Projects Section](docs/screenshots/projects.png) | ![Smile Dental Scheduling SaaS Case Study](docs/screenshots/project-details.png) |
+
+| Contact Page |
+| :---: |
+| ![Contact Page](docs/screenshots/contact.png) |
 
 ---
 
 ## ✨ What's Inside
 
 - **Interactive Landing Page (`/`)** — Smooth scrolling with Lenis, intro preloader, hero section with live Philippine time and downloadable resume, toolkit marquee, about section, featured & collaborative projects, capabilities, work history timeline, and contact footer.
-- **Project Detail Pages (`/project/:id`)** — Dedicated views for each project covering role, year, client, overview, tech stack, live demo link, and related projects.
+- **Project Detail Pages (`/project/:id`)** — Dedicated case study views for each project covering role, year, client, overview, tech stack, live demo link, and related projects.
 - **Contact Page (`/contact`)** — Clean inquiry form powered by Web3Forms with built-in honeypot spam protection and a direct email fallback.
 - **Built-in Admin CMS (`/admin`)** — Authenticated dashboard (Supabase Auth + Row Level Security) for managing projects, work history, resume/CV uploads, hero & about copy, site settings, and custom sections without editing code.
 - **Privacy-Friendly Analytics** — Cookieless pageview and conversion tracking (project clicks, resume downloads, contact submissions) served via Vercel Serverless Functions and visualized in the admin dashboard.
@@ -35,6 +51,8 @@ Built with React, TypeScript, Tailwind CSS, and Supabase, this repository powers
 ```text
 efraimjames-web/
 ├── api/                        # Vercel serverless endpoints (analytics tracking & summary)
+├── docs/
+│   └── screenshots/            # Preview screenshots used in this README
 ├── public/                     # Static public assets (favicon / logo)
 ├── scripts/
 │   └── seed.mjs                # One-time script to seed Supabase tables & storage
@@ -125,7 +143,7 @@ To enable the live CMS, analytics dashboard, and contact form locally:
 
 ## 🌐 Deployment
 
-This project is configured for **Vercel**:
+This project is deployed on **Vercel** at [efraimjames-web.vercel.app](https://efraimjames-web.vercel.app):
 
 - `vercel.json` handles single-page app routing so direct links like `/project/smile` work on refresh while leaving `/api/*` routes intact.
 - Add the environment variables listed above in **Vercel → Project Settings → Environment Variables** (mark `SUPABASE_SERVICE_ROLE_KEY` as sensitive/secret).
@@ -135,6 +153,7 @@ This project is configured for **Vercel**:
 
 ## 📬 Connect with Efraim
 
+- **Portfolio:** [efraimjames-web.vercel.app](https://efraimjames-web.vercel.app)
 - **GitHub:** [github.com/Hotpotato02133](https://github.com/Hotpotato02133)
 - **LinkedIn:** [linkedin.com/in/efraim-james-talucod-065959244](https://www.linkedin.com/in/efraim-james-talucod-065959244/)
 - **Behance:** [behance.net/efraimjames](https://www.behance.net/efraimjames)
