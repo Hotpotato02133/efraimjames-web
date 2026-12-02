@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import ContactPage from './pages/ContactPage';
 import ProjectDetails from './pages/ProjectDetails';
-import BackToTop from './components/BackToTop';
 import AdminLogin from './admin/AdminLogin';
 import AdminLayout from './admin/AdminLayout';
 import AnalyticsDashboard from './admin/pages/AnalyticsDashboard';
@@ -21,19 +20,6 @@ function App() {
     if (location.pathname.startsWith('/admin')) return;
     trackEvent('pageview', { path: location.pathname });
   }, [location.pathname]);
-
-  useEffect(() => {
-    if (location.pathname.startsWith('/admin')) return;
-    // LandingPage and ProjectDetails handle their own Lenis scrolling
-    if (location.pathname === '/' || location.pathname.startsWith('/project/')) return;
-
-    window.scrollTo(0, 0);
-  }, [location.pathname, location.hash]);
-
-  const showBackToTop =
-    location.pathname !== '/' &&
-    !location.pathname.startsWith('/project/') &&
-    !location.pathname.startsWith('/admin');
 
   return (
     <div className="min-h-screen">
@@ -58,7 +44,6 @@ function App() {
         {/* Main Revamped Landing Page Route */}
         <Route path="/" element={<LandingPage />} />
       </Routes>
-      {showBackToTop && <BackToTop />}
     </div>
   );
 }

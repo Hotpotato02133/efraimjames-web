@@ -411,6 +411,17 @@ html.revamp-landing button:focus-visible {
   outline-offset: 4px;
 }
 
+/* Keep dark surface styling on Chrome/Edge autofilled form inputs */
+html.revamp-landing input:-webkit-autofill,
+html.revamp-landing input:-webkit-autofill:hover,
+html.revamp-landing input:-webkit-autofill:focus,
+html.revamp-landing textarea:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--surface) inset;
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 /* ==========================================================================
    Reduced Motion
    ========================================================================== */
