@@ -6,6 +6,8 @@ interface LiquidImageProps {
   alt: string;
   /** Strips surface/veil/glow/vignette overlays (used for the Hero cutout portrait) */
   bare?: boolean;
+  /** Keeps image in full color at rest while preserving liquid wobble, hover glow, and subtle bottom vignette */
+  fullColor?: boolean;
   /** Target displacement scale on hover (30 hero / 28 projects / 22 work history) */
   maxScale?: number;
   placeholderLabel?: string;
@@ -26,6 +28,7 @@ export const LiquidImage = ({
   src,
   alt,
   bare = false,
+  fullColor = false,
   maxScale = 28,
   placeholderLabel,
   className = '',
@@ -194,17 +197,19 @@ export const LiquidImage = ({
       {/* Full (non-bare) overlays: grayscale->color veil, accent glow sweep, persistent vignette */}
       {!bare && (
         <>
-          {/* Grayscale-to-color reveal veil (tension 220 / friction 26 -> 380ms ease-out) */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              backgroundColor: 'var(--background)',
-              mixBlendMode: 'color',
-              opacity: hovered ? 0 : 0.88,
-              transition: 'opacity 380ms ease-out',
-            }}
-          />
+          {/* Grayscale-to-color reveal veil (omitted in fullColor mode so hero screenshots stay vivid) */}
+          {!fullColor && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                backgroundColor: 'var(--background)',
+                mixBlendMode: 'color',
+                opacity: hovered ? 0 : 0.88,
+                transition: 'opacity 380ms ease-out',
+              }}
+            />
+          )}
 
           {/* Accent glow sweep (tension 220 / friction 22 -> 340ms ease-out) */}
           <div

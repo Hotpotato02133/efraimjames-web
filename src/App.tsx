@@ -24,14 +24,16 @@ function App() {
 
   useEffect(() => {
     if (location.pathname.startsWith('/admin')) return;
-    // LandingPage handles its own Lenis hash scrolling
-    if (location.pathname === '/') return;
+    // LandingPage and ProjectDetails handle their own Lenis scrolling
+    if (location.pathname === '/' || location.pathname.startsWith('/project/')) return;
 
     window.scrollTo(0, 0);
   }, [location.pathname, location.hash]);
 
   const showBackToTop =
-    location.pathname !== '/' && !location.pathname.startsWith('/admin');
+    location.pathname !== '/' &&
+    !location.pathname.startsWith('/project/') &&
+    !location.pathname.startsWith('/admin');
 
   return (
     <div className="min-h-screen">

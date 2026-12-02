@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 
 interface RevampNavProps {
   onNavigateHash: (href: string) => void;
+  /** Optional subtle dark gradient backdrop behind fixed nav on content-heavy sub-pages */
+  frosted?: boolean;
 }
 
 const NAV_LINKS = [
@@ -12,7 +14,7 @@ const NAV_LINKS = [
   { label: 'Contact', href: '#contact' },
 ];
 
-export const RevampNav = ({ onNavigateHash }: RevampNavProps) => {
+export const RevampNav = ({ onNavigateHash, frosted = false }: RevampNavProps) => {
   const [menuOpen, setMenuOpen] = useState(false);
 
   // Close mobile menu on Escape
@@ -33,7 +35,13 @@ export const RevampNav = ({ onNavigateHash }: RevampNavProps) => {
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
+      <header
+        className={`pointer-events-none fixed inset-x-0 top-0 z-50 ${
+          frosted
+            ? 'bg-gradient-to-b from-[#08080a]/95 via-[#08080a]/70 to-transparent'
+            : ''
+        }`}
+      >
         <nav
           aria-label="Primary navigation"
           className="pointer-events-auto flex items-center justify-between px-[var(--gutter)] py-[1.5rem]"
