@@ -1,0 +1,432 @@
+/* ==========================================================================
+   Landing Page Revamp Design System (scoped strictly to html.revamp-landing)
+   Exact palette, typography, rem-based adaptive grid, and spring-matched motion
+   ========================================================================== */
+
+html.revamp-landing {
+  --font-display: "Anton", sans-serif;
+  --font-sans: "Onest", sans-serif;
+
+  --background: #08080a;
+  --foreground: #f3f1ea;
+  --surface: #111114;
+  --surface-2: #17171b;
+  --muted: #807f78;
+  --line: rgba(243, 241, 234, 0.1);
+  --line-strong: rgba(243, 241, 234, 0.22);
+  --accent: #ff3b1d;
+  --accent-2: #ff6a3d;
+
+  --gutter: 2.5rem;
+  --section: 9rem;
+
+  font-size: 16px;
+  background: var(--background);
+  scroll-behavior: auto; /* Lenis owns smooth scrolling on landing */
+  overflow-x: hidden;
+  scrollbar-color: #2c2c32 #08080a;
+}
+
+@media (max-width: 1920px) {
+  html.revamp-landing {
+    font-size: 0.833333vw;
+  }
+}
+
+@media (max-width: 1440px) {
+  html.revamp-landing {
+    font-size: 1.111111vw;
+  }
+}
+
+@media (max-width: 1024px) {
+  html.revamp-landing {
+    font-size: 1.5625vw;
+  }
+}
+
+@media (max-width: 640px) {
+  html.revamp-landing {
+    font-size: 4.444444vw;
+    --gutter: 16px;
+  }
+}
+
+html.revamp-landing body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+html.revamp-landing ::selection {
+  background: var(--accent);
+  color: var(--background);
+}
+
+html.revamp-landing ::-moz-selection {
+  background: var(--accent);
+  color: var(--background);
+}
+
+html.revamp-landing ::-webkit-scrollbar-track {
+  background: #08080a;
+}
+
+html.revamp-landing ::-webkit-scrollbar-thumb {
+  background: #2b2b31;
+}
+
+html.revamp-landing ::-webkit-scrollbar-thumb:hover {
+  background: #484852;
+}
+
+/* Lenis recommended rules */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* ==========================================================================
+   Typography & Scale Utilities
+   ========================================================================== */
+
+.rv-font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+.rv-font-sans {
+  font-family: var(--font-sans);
+}
+
+.rv-text-hero {
+  font-size: min(28rem, 25vw);
+  line-height: 0.78;
+}
+
+.rv-text-mega {
+  font-size: min(13rem, 27vw);
+  line-height: 0.86;
+}
+
+.rv-text-display {
+  font-size: 7.5rem;
+  line-height: 0.9;
+}
+
+.rv-text-h1 {
+  font-size: 5rem;
+  line-height: 0.95;
+}
+
+.rv-text-h2 {
+  font-size: 3.25rem;
+  line-height: 1;
+}
+
+.rv-text-h3 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+
+.rv-text-lead {
+  font-size: 1.375rem;
+  line-height: 1.45;
+}
+
+.rv-text-body {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.rv-text-eyebrow {
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+
+/* Responsive scale helpers matching Tailwind sm / md / lg breakpoints */
+@media (min-width: 640px) {
+  .sm\:rv-text-hero {
+    font-size: min(28rem, 25vw);
+    line-height: 0.78;
+  }
+  .sm\:rv-text-display {
+    font-size: 7.5rem;
+    line-height: 0.9;
+  }
+  .sm\:rv-text-h1 {
+    font-size: 5rem;
+    line-height: 0.95;
+  }
+  .sm\:rv-text-h2 {
+    font-size: 3.25rem;
+    line-height: 1;
+  }
+}
+
+/* ==========================================================================
+   Marquee & Reveal Motion
+   ========================================================================== */
+
+@keyframes rv-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.rv-marquee-track {
+  display: flex;
+  width: max-content;
+  flex-wrap: nowrap;
+  will-change: transform;
+  animation: rv-marquee 22s linear infinite;
+}
+
+.rv-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Split text reveal transitions */
+.rv-split-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.rv-split-line-mask {
+  display: block;
+  overflow: hidden;
+}
+
+.rv-split-letter {
+  display: inline-block;
+  transform: translate3d(0, 100%, 0);
+  opacity: 0;
+  transition:
+    transform 900ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.rv-split-letter.rv-visible {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.rv-split-line {
+  display: block;
+  transform: translate3d(0, 110%, 0);
+  opacity: 0;
+  transition:
+    transform 860ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 860ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.rv-split-line.rv-visible {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+@keyframes rv-word-rise {
+  from {
+    transform: translate3d(0, 18px, 0);
+    opacity: 0;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+.rv-split-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  animation: rv-word-rise 520ms cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Generic in-view block reveal */
+.rv-reveal {
+  opacity: 0;
+  transform: translate3d(0, var(--rv-y, 28px), 0);
+  transition:
+    opacity var(--rv-dur, 560ms) cubic-bezier(0.16, 1, 0.3, 1) var(--rv-delay, 0ms),
+    transform var(--rv-dur, 560ms) cubic-bezier(0.16, 1, 0.3, 1) var(--rv-delay, 0ms);
+  will-change: transform, opacity;
+}
+
+.rv-reveal.rv-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.rv-scale-reveal {
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 640ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 640ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.rv-scale-reveal.rv-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Nav link animated underline */
+.rv-nav-link {
+  position: relative;
+  color: var(--muted);
+  transition: color 340ms ease-out;
+}
+
+.rv-nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: -0.25rem;
+  left: 0;
+  height: 1px;
+  width: 0;
+  background: var(--accent);
+  transition: width 340ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rv-nav-link:hover,
+.rv-nav-link:focus-visible {
+  color: var(--foreground);
+}
+
+.rv-nav-link:hover::after,
+.rv-nav-link:focus-visible::after {
+  width: 100%;
+}
+
+/* Hover-to-accent springy transitions */
+.rv-hover-accent {
+  color: var(--foreground);
+  transition: color 340ms ease-out;
+}
+
+.group:hover .rv-hover-accent,
+.rv-hover-accent:hover {
+  color: var(--accent);
+}
+
+.rv-email-link {
+  color: var(--foreground);
+  transition:
+    color 340ms ease-out,
+    transform 340ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rv-email-link:hover,
+.rv-email-link:focus-visible {
+  color: var(--accent);
+  transform: translate3d(14px, 0, 0);
+}
+
+/* Social link with growing leading accent rule */
+.rv-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  color: var(--muted);
+  transition:
+    color 340ms ease-out,
+    gap 340ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rv-social-link::before {
+  content: "";
+  display: inline-block;
+  height: 1px;
+  width: 0;
+  background: var(--accent);
+  transition: width 340ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rv-social-link:hover,
+.rv-social-link:focus-visible {
+  color: var(--foreground);
+  gap: 0.75rem;
+}
+
+.rv-social-link:hover::before,
+.rv-social-link:focus-visible::before {
+  width: 1.5rem;
+}
+
+/* Impact divider grid matching exact REVAMP.md rules */
+.rv-impact-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border-bottom: 1px solid var(--line);
+  padding: 2.5rem 0;
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .rv-impact-cell:nth-child(2n) {
+    border-left: 1px solid var(--line);
+    padding-left: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rv-impact-cell {
+    padding: 3rem 0;
+  }
+  .rv-impact-cell:not(:nth-child(4n + 1)) {
+    border-left: 1px solid var(--line);
+    padding-left: 2rem;
+  }
+}
+
+/* Focus visibility for keyboard users on dark background */
+html.revamp-landing a:focus-visible,
+html.revamp-landing button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* ==========================================================================
+   Reduced Motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-marquee-track {
+    animation: none !important;
+  }
+  .rv-split-letter,
+  .rv-split-line,
+  .rv-split-word,
+  .rv-reveal,
+  .rv-scale-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
