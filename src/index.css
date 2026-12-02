@@ -171,11 +171,11 @@ textarea:focus {
   outline: none;
 }
 
-/* Smooth transitions for all interactive elements */
-button,
-a,
-input,
-textarea {
+/* Smooth transitions for interactive elements (scoped away from revamp landing) */
+html:not(.revamp-landing) button,
+html:not(.revamp-landing) a,
+html:not(.revamp-landing) input,
+html:not(.revamp-landing) textarea {
   transition: all 0.3s ease;
 }
 
@@ -287,6 +287,9 @@ textarea {
   
   * {
     box-sizing: border-box;
+  }
+
+  html:not(.revamp-landing) * {
     font-family: 'Plus Jakarta Sans', sans-serif;
   }
   
@@ -303,19 +306,19 @@ textarea {
   overflow-x: clip;
 }
 
-/* Mobile-specific text sizing */
+/* Mobile-specific text sizing (legacy pages only; revamp landing uses its own rem scale) */
 @media (max-width: 640px) {
-  h1 {
+  html:not(.revamp-landing) h1 {
     font-size: clamp(1.875rem, 8vw, 3rem) !important;
   }
   
-  h2 {
+  html:not(.revamp-landing) h2 {
     font-size: clamp(1.5rem, 6vw, 2.5rem) !important;
   }
   
-  .text-5xl,
-  .text-6xl,
-  .text-7xl {
+  html:not(.revamp-landing) .text-5xl,
+  html:not(.revamp-landing) .text-6xl,
+  html:not(.revamp-landing) .text-7xl {
     font-size: clamp(1.875rem, 8vw, 3rem) !important;
   }
 }

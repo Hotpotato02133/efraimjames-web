@@ -1,202 +1,177 @@
-import { motion } from 'framer-motion';
-import { ExternalLink, Calendar, User, Briefcase } from 'lucide-react';
+import type { CSSProperties, ReactNode } from 'react';
 import { trackEvent } from '../lib/analytics';
 import type { Project } from '../lib/types';
 import type { ProjectCaseStudyContent } from '../data/caseStudies';
+import { Eyebrow } from './landing/Eyebrow';
+import { SplitLines } from './landing/SplitText';
+import { useInViewOnce } from './landing/useInViewOnce';
 
 interface ProjectCaseStudyProps {
   project: Project;
   caseStudy: ProjectCaseStudyContent;
 }
 
-const fadeUp = {
-  initial: { opacity: 0, y: 18 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-40px' },
-  transition: { duration: 0.45 },
+interface EditorialChapterProps {
+  index: string;
+  eyebrow: string;
+  headingLines: string[];
+  children: ReactNode;
+}
+
+const EditorialChapter = ({
+  index,
+  eyebrow,
+  headingLines,
+  children,
+}: EditorialChapterProps) => {
+  const bodyReveal = useInViewOnce<HTMLDivElement>();
+
+  return (
+    <section className="border-t border-[var(--line)] px-[var(--gutter)] py-[5rem] lg:py-[6.5rem]">
+      <div className="grid grid-cols-1 gap-y-[2.5rem] lg:grid-cols-12 lg:gap-x-[var(--gutter)]">
+        {/* Left sticky editorial rail */}
+        <div className="lg:col-span-4 lg:sticky lg:top-[7.5rem] lg:self-start">
+          <Eyebrow>{`${index} / ${eyebrow}`}</Eyebrow>
+          <SplitLines
+            as="h2"
+            lines={headingLines}
+            className="mt-[1.25rem] max-w-[14ch] rv-font-display rv-text-h2 uppercase leading-[0.95] tracking-[-0.01em] text-[var(--foreground)]"
+          />
+        </div>
+
+        {/* Right editorial body */}
+        <div
+          ref={bodyReveal.ref}
+          className={`rv-reveal lg:col-span-8 ${bodyReveal.inView ? 'rv-visible' : ''}`}
+          style={{ '--rv-dur': '560ms', '--rv-y': '24px' } as CSSProperties}
+        >
+          {children}
+        </div>
+      </div>
+    </section>
+  );
 };
 
+const ProseParagraphs = ({ paragraphs }: { paragraphs: string[] }) => (
+  <div className="max-w-[60ch] space-y-[1.5rem]">
+    {paragraphs.map((paragraph, idx) => (
+      <p
+        key={idx}
+        className={
+          idx === 0
+            ? 'rv-text-lead text-[var(--foreground)]'
+            : 'rv-text-body text-[var(--muted)]'
+        }
+      >
+        {paragraph}
+      </p>
+    ))}
+  </div>
+);
+
 const ProjectCaseStudy = ({ project, caseStudy }: ProjectCaseStudyProps) => {
+  const featuresReveal = useInViewOnce<HTMLUListElement>();
+  const hasLiveLink = Boolean(project.link && project.link !== '#');
+
   return (
     <div>
-      {/* Hero Image */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="container mx-auto px-4 md:px-6 mb-12"
+      {/* 01 / Overview */}
+      <EditorialChapter index="01" eyebrow="Overview" headingLines={['The product', 'in focus.']}>
+        <ProseParagraphs paragraphs={caseStudy.overview} />
+      </EditorialChapter>
+
+      {/* 02 / The Problem */}
+      <EditorialChapter index="02" eyebrow="Challenge" headingLines={['What is the', 'problem?']}>
+        <ProseParagraphs paragraphs={caseStudy.problem} />
+      </EditorialChapter>
+
+      {/* 03 / The Solution */}
+      <EditorialChapter index="03" eyebrow="Approach" headingLines={['The solution.']}>
+        <ProseParagraphs paragraphs={caseStudy.solution} />
+      </EditorialChapter>
+
+      {/* 04 / Key Features — numbered hairline list matching Landing Page Story */}
+      <EditorialChapter
+        index="04"
+        eyebrow="Capabilities"
+        headingLines={[caseStudy.featuresHeading]}
       >
-        <div className="relative aspect-video max-w-5xl mx-auto overflow-hidden rounded-3xl shadow-2xl">
-          <img
-            src={project.image}
-            alt={project.title}
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
-        </div>
-      </motion.div>
-
-      {/* Editorial Case Study Body */}
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="max-w-4xl mx-auto">
-          {/* Category Badge */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.08 }}
-          >
-            <span className="inline-block px-4 py-1.5 bg-emerald-100 text-emerald-700 rounded-full text-sm font-medium mb-4">
-              {project.category}
-            </span>
-          </motion.div>
-
-          {/* Title */}
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.12 }}
-            className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 mb-6"
-          >
-            {project.title}
-          </motion.h1>
-
-          {/* Meta Info */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.16 }}
-            className="flex flex-wrap items-center justify-between gap-6 mb-12 pb-8 border-b border-slate-200"
-          >
-            <div className="flex flex-wrap gap-6">
-              <div className="flex items-center gap-2 text-slate-600">
-                <Calendar className="w-4 h-4 text-emerald-600" />
-                <span className="text-sm">{project.year}</span>
-              </div>
-              <div className="flex items-center gap-2 text-slate-600">
-                <User className="w-4 h-4 text-emerald-600" />
-                <span className="text-sm">{project.client}</span>
-              </div>
-              <div className="flex items-center gap-2 text-slate-600">
-                <Briefcase className="w-4 h-4 text-emerald-600" />
-                <span className="text-sm">{project.role}</span>
-              </div>
-            </div>
-
-            {project.link !== '#' && (
-              <a
-                href={project.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackEvent('project_click', { projectId: project.id })}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-full text-sm font-semibold hover:bg-emerald-600 transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5"
+        <ul ref={featuresReveal.ref}>
+          {caseStudy.features.map((item, idx) => {
+            const isLast = idx === caseStudy.features.length - 1;
+            return (
+              <li
+                key={item.title}
+                className={`rv-reveal grid grid-cols-[auto_1fr] gap-x-[1.5rem] border-t border-[var(--line)] py-[2rem] ${
+                  isLast ? 'border-b' : ''
+                } ${featuresReveal.inView ? 'rv-visible' : ''}`}
+                style={
+                  {
+                    '--rv-dur': '560ms',
+                    '--rv-y': '24px',
+                    '--rv-delay': `${idx * 80}ms`,
+                  } as CSSProperties
+                }
               >
-                Preview Live Project
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            )}
-          </motion.div>
-
-          {/* Section 1: Overview */}
-          <motion.section {...fadeUp} className="mb-12">
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">
-              Overview
-            </h2>
-            <div className="space-y-4 text-lg text-slate-600 leading-relaxed">
-              {caseStudy.overview.map((paragraph, idx) => (
-                <p key={idx}>{paragraph}</p>
-              ))}
-            </div>
-          </motion.section>
-
-          {/* Section 2: What is the problem? */}
-          <motion.section {...fadeUp} className="mb-12 pt-10 border-t border-slate-200/80">
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">
-              What is the problem?
-            </h2>
-            <div className="space-y-4 text-lg text-slate-600 leading-relaxed">
-              {caseStudy.problem.map((paragraph, idx) => (
-                <p key={idx}>{paragraph}</p>
-              ))}
-            </div>
-          </motion.section>
-
-          {/* Section 3: The solution */}
-          <motion.section {...fadeUp} className="mb-12 pt-10 border-t border-slate-200/80">
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">
-              The solution
-            </h2>
-            <div className="space-y-4 text-lg text-slate-600 leading-relaxed">
-              {caseStudy.solution.map((paragraph, idx) => (
-                <p key={idx}>{paragraph}</p>
-              ))}
-            </div>
-          </motion.section>
-
-          {/* Section 4: Key features */}
-          <motion.section {...fadeUp} className="mb-12 pt-10 border-t border-slate-200/80">
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-6">
-              {caseStudy.featuresHeading}
-            </h2>
-            <div className="space-y-6">
-              {caseStudy.features.map((item) => (
-                <div key={item.title}>
-                  <h3 className="text-lg font-bold text-slate-900 mb-1.5">
+                <span className="rv-font-sans rv-text-h3 font-semibold tabular-nums text-[var(--accent)]">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <h3 className="rv-font-sans rv-text-h3 font-semibold tracking-[-0.01em] text-[var(--foreground)]">
                     {item.title}
                   </h3>
-                  <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+                  <p className="mt-[0.75rem] max-w-[56ch] rv-text-body text-[var(--muted)]">
                     {item.summary}
                   </p>
                 </div>
-              ))}
-            </div>
-          </motion.section>
+              </li>
+            );
+          })}
+        </ul>
+      </EditorialChapter>
 
-          {/* Section 5: Architecture and engineering highlights */}
-          <motion.section {...fadeUp} className="mb-12 pt-10 border-t border-slate-200/80">
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">
-              Architecture and engineering highlights
-            </h2>
-            <div className="space-y-4 text-lg text-slate-600 leading-relaxed">
-              {caseStudy.architecture.map((paragraph, idx) => (
-                <p key={idx}>{paragraph}</p>
-              ))}
-            </div>
-          </motion.section>
+      {/* 05 / Architecture & Engineering */}
+      <EditorialChapter
+        index="05"
+        eyebrow="Architecture"
+        headingLines={['Engineering', 'highlights.']}
+      >
+        <ProseParagraphs paragraphs={caseStudy.architecture} />
+      </EditorialChapter>
 
-          {/* Section 6: Technologies & Skills */}
-          <motion.section {...fadeUp} className="mb-12 pt-10 border-t border-slate-200/80">
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">
-              Technologies & Skills
-            </h2>
-            <div className="flex flex-wrap gap-3">
-              {project.tags.map((tag, index) => (
-                <span
-                  key={index}
-                  className="px-4 py-2 bg-slate-100 text-slate-700 rounded-full text-sm font-medium"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </motion.section>
-
-          {/* Bottom CTA */}
-          {project.link !== '#' && (
-            <motion.div {...fadeUp} className="mb-16">
-              <a
-                href={project.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackEvent('project_click', { projectId: project.id })}
-                className="inline-flex items-center gap-2 px-8 py-4 bg-slate-900 text-white rounded-full font-semibold hover:bg-emerald-600 transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-1"
-              >
-                Preview Live Project
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            </motion.div>
-          )}
+      {/* 06 / Technologies & Live Experience */}
+      <EditorialChapter index="06" eyebrow="Stack" headingLines={['Technologies', '& skills.']}>
+        <div className="flex flex-wrap gap-[0.65rem]">
+          {project.tags.map((tag) => (
+            <span
+              key={tag}
+              className="border border-[var(--line)] bg-[var(--surface)] px-[1rem] py-[0.55rem] rv-text-eyebrow font-medium uppercase tracking-[0.16em] text-[var(--foreground)] transition-colors duration-300 hover:border-[var(--accent)]"
+            >
+              {tag}
+            </span>
+          ))}
         </div>
-      </div>
+
+        {hasLiveLink && (
+          <div className="mt-[3rem] border-t border-[var(--line)] pt-[2.5rem]">
+            <p className="rv-text-eyebrow uppercase tracking-[0.22em] text-[var(--muted)]">
+              Live Deployment
+            </p>
+            <a
+              href={project.link}
+              target="_blank"
+              rel="noreferrer noopener"
+              onClick={() => trackEvent('project_click', { projectId: project.id })}
+              className="rv-email-link mt-[0.875rem] inline-flex items-baseline gap-[0.75rem] rv-font-sans rv-text-h3 font-semibold tracking-[-0.01em] sm:rv-text-h2"
+            >
+              <span>Preview Live Project</span>
+              <span className="text-[var(--accent)]" aria-hidden="true">
+                ↗
+              </span>
+            </a>
+          </div>
+        )}
+      </EditorialChapter>
     </div>
   );
 };

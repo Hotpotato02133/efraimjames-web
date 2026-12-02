@@ -1,33 +1,137 @@
-import React, { useState, useRef } from 'react';
-import { Mail, Phone, MapPin, CheckCircle } from 'lucide-react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Lenis from 'lenis';
+import '../styles/revamp.css';
 import { sendContactForm } from '../lib/sendContactForm';
 import { trackEvent } from '../lib/analytics';
 import { useContent } from '../hooks/useContent';
-import { getSiteSettings } from '../lib/content';
-import { fallbackSiteSettings } from '../data/fallback';
-import contactPageImg from '../assets/contact-page-img.png';
+import { getSiteSettings, getHeroContent } from '../lib/content';
+import { fallbackSiteSettings, fallbackHeroContent } from '../data/fallback';
+import { RevampNav } from '../components/landing/RevampNav';
+import { Eyebrow } from '../components/landing/Eyebrow';
+import { SplitLines } from '../components/landing/SplitText';
+import { LiquidImage } from '../components/landing/LiquidImage';
+import jamesCutout from '../assets/james-cutout.png';
 
-const Contact = () => {
+const FONT_BASE = 16;
+const BASE_W = 1920;
+const COEF = 0.6666;
+
+const ContactPage = () => {
+  const navigate = useNavigate();
+  const lenisRef = useRef<Lenis | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
   const settings = useContent(getSiteSettings, fallbackSiteSettings);
+  const heroContent = useContent(getHeroContent, fallbackHeroContent);
+
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
     email: '',
     phone: '',
-    project: ''
+    project: '',
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const formRef = useRef<HTMLFormElement>(null);
+  const [philippineTime, setPhilippineTime] = useState('');
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  // Activate the exact dark editorial rem adaptive grid on /contact
+  useEffect(() => {
+    const html = document.documentElement;
+    html.classList.add('revamp-landing');
+
+    const applyAdaptiveGrid = () => {
+      const w = window.innerWidth;
+      const reduction = ((BASE_W - w) / BASE_W) * 100 * COEF;
+      const size = FONT_BASE - (FONT_BASE * reduction) / 100;
+      if (size > FONT_BASE) {
+        html.style.fontSize = `${size}px`;
+      } else {
+        html.style.removeProperty('font-size');
+      }
+    };
+
+    applyAdaptiveGrid();
+    window.addEventListener('resize', applyAdaptiveGrid);
+
+    return () => {
+      window.removeEventListener('resize', applyAdaptiveGrid);
+      html.classList.remove('revamp-landing');
+      html.style.removeProperty('font-size');
+    };
+  }, []);
+
+  // Initialize Lenis smooth scroll
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const lenis = new Lenis({ smoothWheel: true });
+    lenisRef.current = lenis;
+    window.scrollTo(0, 0);
+
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  // Live Philippine Time (Asia/Manila)
+  useEffect(() => {
+    const updateTime = () => {
+      try {
+        const formatted = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Manila',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+        }).format(new Date());
+        setPhilippineTime(formatted);
+      } catch {
+        setPhilippineTime('');
+      }
+    };
+    updateTime();
+    const id = window.setInterval(updateTime, 15000);
+    return () => clearInterval(id);
+  }, []);
+
+  const handleNavigateHash = useCallback(
+    (href: string) => {
+      if (href === '#top') {
+        navigate('/');
+        return;
+      }
+      if (href === '#contact') {
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(0);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+      navigate(`/${href}`);
+    },
+    [navigate]
+  );
+
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
   };
 
@@ -44,16 +148,22 @@ const Contact = () => {
       );
       trackEvent('contact_submit');
       setIsSubmitted(true);
-      
-      setTimeout(() => {
+
+      window.setTimeout(() => {
         setIsSubmitted(false);
-        setFormData({ firstName: '', lastName: '', email: '', phone: '', project: '' });
+        setFormData({
+          firstName: '',
+          lastName: '',
+          email: '',
+          phone: '',
+          project: '',
+        });
       }, 3000);
-    } catch (error) {
-      console.error('Failed to send email:', error);
+    } catch (err) {
+      console.error('Failed to send email:', err);
       const errorMessage =
-        error instanceof Error && error.message
-          ? error.message
+        err instanceof Error && err.message
+          ? err.message
           : 'Failed to send message. Please try again.';
       setError(errorMessage);
     } finally {
@@ -61,52 +171,144 @@ const Contact = () => {
     }
   };
 
+  const whatsappUrl = `https://wa.me/${settings.contactWhatsappDigits}?text=Hello%20Efraim,%20I%20would%20like%20to%20discuss%20a%20project%20with%20you.`;
+  const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(
+    settings.contactLocationFull
+  )}`;
+
+  const socialLinks = [
+    { label: 'GitHub', href: settings.socialGithub },
+    { label: 'LinkedIn', href: settings.socialLinkedin },
+    { label: 'Behance', href: settings.socialBehance },
+  ].filter((item) => Boolean(item.href));
+
+  const directChannels = [
+    {
+      index: '01',
+      label: 'Email',
+      value: settings.contactEmail,
+      href: `mailto:${settings.contactEmail}`,
+      external: false,
+    },
+    {
+      index: '02',
+      label: 'WhatsApp',
+      value: settings.contactPhoneDisplay,
+      href: whatsappUrl,
+      external: true,
+    },
+    {
+      index: '03',
+      label: 'Location',
+      value: settings.contactLocationFull,
+      href: mapsUrl,
+      external: true,
+    },
+  ];
+
+  const inputClass =
+    'w-full rounded-[0.125rem] border border-[var(--line)] bg-[var(--surface)] px-[1.125rem] py-[0.95rem] rv-font-sans rv-text-body text-[var(--foreground)] placeholder:text-[var(--muted)]/60 transition-colors duration-300 focus:border-[var(--accent)] focus:outline-none';
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Use existing Header component */}
-      <Header />
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] rv-font-sans">
+      <RevampNav frosted onNavigateHash={handleNavigateHash} />
 
-      {/* Main Content */}
-      <div className="container mx-auto px-6 sm:px-8 lg:px-12 py-16 lg:py-24 pt-32 lg:pt-40">
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Left Side - Contact Form */}
-          <div className="order-2 lg:order-1">
-            <div className="bg-white rounded-3xl p-6 md:p-10 shadow-lg">
-              {/* Header */}
-              <div className="mb-8">
-                <div className="inline-flex items-center px-4 py-2 bg-gray-100 rounded-full text-sm font-medium text-gray-600 mb-4">
-                   CONTACT ME
-                </div>
-                <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-                  Get in touch
-                </h1>
-                <p className="text-gray-600 text-sm md:text-base">
-                  I would love to hear from you.
-                </p>
-              </div>
+      <main className="relative w-full overflow-x-hidden">
+        <section className="px-[var(--gutter)] pb-[5rem] pt-[8rem] sm:pt-[9.5rem]">
+          {/* Top Breadcrumb + Live Availability Strip */}
+          <div className="flex flex-wrap items-center justify-between gap-[1rem] border-b border-[var(--line)] pb-[1.5rem]">
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="rv-nav-link inline-flex items-center gap-[0.65rem] rv-text-eyebrow font-medium uppercase tracking-[0.2em]"
+            >
+              <span className="text-[var(--accent)]" aria-hidden="true">
+                ←
+              </span>
+              <span>Back to Home</span>
+            </button>
 
-              <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
+            <span className="inline-flex items-center gap-[0.55rem] rv-text-eyebrow font-medium uppercase tracking-[0.2em] text-[var(--muted)]">
+              <span
+                aria-hidden="true"
+                className="h-[0.45rem] w-[0.45rem] rounded-full bg-[var(--accent)]"
+              />
+              <span>{heroContent.badgeText || 'Available for Work'}</span>
+              {philippineTime && (
+                <>
+                  <span className="opacity-40">·</span>
+                  <span className="tabular-nums text-[var(--foreground)]">
+                    PH {philippineTime}
+                  </span>
+                </>
+              )}
+            </span>
+          </div>
+
+          {/* Monumental Contact Header */}
+          <div className="mt-[3rem]">
+            <Eyebrow>Contact Me</Eyebrow>
+
+            <SplitLines
+              as="h1"
+              lines={['Start a', 'conversation.']}
+              trigger="mount"
+              delayMs={80}
+              durationMs={860}
+              className="mt-[1.5rem] max-w-[14ch] rv-font-display text-[clamp(3rem,8vw,7.5rem)] uppercase leading-[0.9] tracking-[-0.01em] text-[var(--foreground)]"
+            />
+
+            <p className="mt-[1.75rem] max-w-[48ch] rv-text-lead text-[var(--muted)]">
+              Have a product, dashboard, or web experience worth building? Send a brief
+              below — I read every message and respond within 24 hours.
+            </p>
+          </div>
+
+          {/* 12-Column Editorial Split: Form (7 cols) + Studio Card & Direct Channels (5 cols) */}
+          <div className="mt-[4rem] grid grid-cols-1 gap-y-[4rem] border-t border-[var(--line)] pt-[4rem] lg:grid-cols-12 lg:gap-x-[var(--gutter)]">
+            {/* Left — Project Inquiry Form */}
+            <div className="lg:col-span-7">
+              <form
+                ref={formRef}
+                onSubmit={handleSubmit}
+                className="space-y-[2rem]"
+              >
                 {error && (
-                  <div className="p-3 bg-red-50 border border-red-300 text-red-700 rounded-lg text-sm">
-                    <p className="font-medium">{error}</p>
-                    <p className="mt-1 text-xs text-red-600">
-                      You can also reach out directly via{" "}
+                  <div className="border border-[var(--accent)]/60 bg-[var(--surface)] p-[1.25rem]">
+                    <p className="rv-text-body font-medium text-[var(--accent)]">
+                      {error}
+                    </p>
+                    <p className="mt-[0.5rem] rv-text-eyebrow leading-[1.6] text-[var(--muted)]">
+                      You can also reach me directly via{' '}
                       <a
                         href={`mailto:${settings.contactEmail}`}
-                        className="underline font-semibold hover:text-red-800"
+                        className="text-[var(--foreground)] underline decoration-[var(--accent)] underline-offset-4 transition-colors hover:text-[var(--accent)]"
                       >
                         {settings.contactEmail}
-                      </a>{" "}
-                      or WhatsApp.
+                      </a>{' '}
+                      or{' '}
+                      <a
+                        href={whatsappUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="text-[var(--foreground)] underline decoration-[var(--accent)] underline-offset-4 transition-colors hover:text-[var(--accent)]"
+                      >
+                        WhatsApp
+                      </a>
+                      .
                     </p>
                   </div>
                 )}
 
-                {/* Name Fields */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Name Row */}
+                <div className="grid grid-cols-1 gap-[1.5rem] sm:grid-cols-2">
                   <div>
-                    <label htmlFor="firstName" className="block text-xs font-semibold text-gray-700 mb-2 tracking-wide">
-                      FIRST NAME *
+                    <label
+                      htmlFor="firstName"
+                      className="mb-[0.65rem] block rv-text-eyebrow font-medium uppercase tracking-[0.2em] text-[var(--muted)]"
+                    >
+                      <span className="text-[var(--accent)]">01 / </span>
+                      First Name *
                     </label>
                     <input
                       type="text"
@@ -115,13 +317,18 @@ const Contact = () => {
                       value={formData.firstName}
                       onChange={handleInputChange}
                       required
-                      placeholder="First name"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-sm"
+                      placeholder="Your first name"
+                      className={inputClass}
                     />
                   </div>
+
                   <div>
-                    <label htmlFor="lastName" className="block text-xs font-semibold text-gray-700 mb-2 tracking-wide">
-                      LAST NAME *
+                    <label
+                      htmlFor="lastName"
+                      className="mb-[0.65rem] block rv-text-eyebrow font-medium uppercase tracking-[0.2em] text-[var(--muted)]"
+                    >
+                      <span className="text-[var(--accent)]">02 / </span>
+                      Last Name *
                     </label>
                     <input
                       type="text"
@@ -130,16 +337,20 @@ const Contact = () => {
                       value={formData.lastName}
                       onChange={handleInputChange}
                       required
-                      placeholder="Last name"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-sm"
+                      placeholder="Your last name"
+                      className={inputClass}
                     />
                   </div>
                 </div>
 
                 {/* Email */}
                 <div>
-                  <label htmlFor="email" className="block text-xs font-semibold text-gray-700 mb-2 tracking-wide">
-                    EMAIL ADDRESS *
+                  <label
+                    htmlFor="email"
+                    className="mb-[0.65rem] block rv-text-eyebrow font-medium uppercase tracking-[0.2em] text-[var(--muted)]"
+                  >
+                    <span className="text-[var(--accent)]">03 / </span>
+                    Email Address *
                   </label>
                   <input
                     type="email"
@@ -149,18 +360,23 @@ const Contact = () => {
                     onChange={handleInputChange}
                     required
                     placeholder="you@company.com"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-sm"
+                    className={inputClass}
                   />
                 </div>
 
                 {/* Phone */}
                 <div>
-                  <label htmlFor="phone" className="block text-xs font-semibold text-gray-700 mb-2 tracking-wide">
-                    PHONE NUMBER
+                  <label
+                    htmlFor="phone"
+                    className="mb-[0.65rem] block rv-text-eyebrow font-medium uppercase tracking-[0.2em] text-[var(--muted)]"
+                  >
+                    <span className="text-[var(--accent)]">04 / </span>
+                    Phone Number{' '}
+                    <span className="opacity-60">(Optional)</span>
                   </label>
                   <div className="flex">
-                    <div className="flex items-center px-3 border border-r-0 border-gray-300 rounded-l-lg bg-gray-50">
-                      <span className="text-sm text-gray-600">🇵🇭 +63</span>
+                    <div className="flex shrink-0 items-center border border-r-0 border-[var(--line)] bg-[var(--surface-2)] px-[1rem] rv-text-eyebrow font-medium tabular-nums tracking-[0.12em] text-[var(--muted)]">
+                      🇵🇭 +63
                     </div>
                     <input
                       type="tel"
@@ -169,18 +385,19 @@ const Contact = () => {
                       value={formData.phone}
                       onChange={handleInputChange}
                       placeholder="(965) 639-4996"
-                      className="flex-1 px-4 py-3 border border-gray-300 rounded-r-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-sm"
+                      className={`${inputClass} rounded-l-none`}
                     />
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">
-                    {settings.contactPhoneDisplay} • {settings.contactEmail}
-                  </p>
                 </div>
 
-                {/* Project Description */}
+                {/* Project Brief */}
                 <div>
-                  <label htmlFor="project" className="block text-xs font-semibold text-gray-700 mb-2 tracking-wide">
-                    WHAT KIND OF PROJECT DO YOU HAVE IN MIND?
+                  <label
+                    htmlFor="project"
+                    className="mb-[0.65rem] block rv-text-eyebrow font-medium uppercase tracking-[0.2em] text-[var(--muted)]"
+                  >
+                    <span className="text-[var(--accent)]">05 / </span>
+                    What are we building? *
                   </label>
                   <textarea
                     id="project"
@@ -188,13 +405,13 @@ const Contact = () => {
                     value={formData.project}
                     onChange={handleInputChange}
                     required
-                    rows={4}
-                    placeholder="What kind of project do you have in mind ..."
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 resize-none text-sm"
+                    rows={5}
+                    placeholder="Share your goals, timeline, and scope..."
+                    className={`${inputClass} resize-none`}
                   />
                 </div>
 
-                {/* Honeypot: bots fill this in, people never see it */}
+                {/* Honeypot: bots fill this in, humans never see it */}
                 <input
                   type="checkbox"
                   name="botcheck"
@@ -203,99 +420,205 @@ const Contact = () => {
                   autoComplete="off"
                 />
 
-                {/* Privacy Policy */}
-                <div className="text-sm text-gray-600">
-                  You agree to our friendly{' '}
-                  <a href="#" className="text-blue-600 hover:underline">
-                    privacy policy
-                  </a>
-                  . We'll never share your information.
-                </div>
+                {/* Privacy reassurance + Submit CTA */}
+                <div className="border-t border-[var(--line)] pt-[2rem]">
+                  <p className="mb-[1.5rem] rv-text-eyebrow leading-[1.6] tracking-[0.06em] text-[var(--muted)]">
+                    Your details stay strictly confidential and are only used to respond
+                    to your inquiry.
+                  </p>
 
-                {/* Submit Button */}
-                <button
-                  type="submit"
-                  disabled={isSubmitted || isLoading}
-                  className={`w-full py-4 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center space-x-2 ${
-                    isSubmitted 
-                      ? 'bg-green-600 text-white' 
-                      : isLoading
-                      ? 'bg-gray-400 text-white cursor-not-allowed'
-                      : 'bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white hover:shadow-lg hover:shadow-green-500/25'
-                  }`}
-                >
-                  {isSubmitted ? (
-                    <>
-                      <CheckCircle className="w-5 h-5" />
-                      <span>Message Sent!</span>
-                    </>
-                  ) : isLoading ? (
-                    <>
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                      <span>Sending...</span>
-                    </>
-                  ) : (
-                    <span>Submit</span>
-                  )}
-                </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitted || isLoading}
+                    className={`group flex w-full items-center justify-between rounded-[0.125rem] px-[1.75rem] py-[1.25rem] rv-font-sans rv-text-eyebrow font-semibold uppercase tracking-[0.22em] transition-all duration-300 ${
+                      isSubmitted
+                        ? 'bg-[var(--foreground)] text-[var(--background)]'
+                        : isLoading
+                        ? 'cursor-not-allowed bg-[var(--surface-2)] text-[var(--muted)]'
+                        : 'bg-[var(--accent)] text-[var(--background)] hover:bg-[var(--accent-2)]'
+                    }`}
+                  >
+                    <span>
+                      {isSubmitted
+                        ? 'Message Sent — Thank You'
+                        : isLoading
+                        ? 'Sending Message...'
+                        : 'Send Project Brief'}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={`text-[1.1rem] transition-transform duration-300 ${
+                        !isLoading && !isSubmitted
+                          ? 'group-hover:translate-x-[4px] group-hover:-translate-y-[2px]'
+                          : ''
+                      }`}
+                    >
+                      {isSubmitted ? '✓' : isLoading ? '···' : '↗'}
+                    </span>
+                  </button>
+                </div>
               </form>
             </div>
-          </div>
 
-          {/* Right Side - Image and Stats */}
-          <div className="order-1 lg:order-2">
-            <div className="relative">
-              {/* Main Image Container */}
-              <div className="relative rounded-3xl overflow-hidden min-h-[400px] lg:min-h-[600px] shadow-2xl group">
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent z-10"></div>
-                <img 
-                  src={contactPageImg}
-                  alt="Minimalist workspace with laptop and plants" 
-                  className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
+            {/* Right — Studio Visual, Response Metrics & Direct Channels */}
+            <div className="flex flex-col justify-between gap-[3rem] lg:col-span-5">
+              {/* Studio Portrait Frame */}
+              <div className="relative overflow-hidden rounded-[0.125rem] border border-[var(--line)] bg-[var(--surface)]">
+                {/* Architectural radial backdrop + subtle display monogram */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      'radial-gradient(90% 80% at 50% 100%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%), radial-gradient(120% 120% at 20% 10%, var(--surface-2), var(--background))',
+                  }}
                 />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-[12%] flex justify-center select-none rv-font-display text-[10rem] leading-none tracking-[-0.02em] text-[var(--accent)] opacity-85"
+                >
+                  EJ
+                </div>
+
+                <div className="relative z-10 aspect-[4/4] w-full sm:aspect-[5/4]">
+                  <LiquidImage
+                    src={jamesCutout}
+                    alt="Efraim James Talucod"
+                    bare
+                    maxScale={22}
+                    objectFit="contain"
+                    objectPosition="center bottom"
+                    className="h-full w-full"
+                  />
+                </div>
+
+                {/* Bottom melt gradient */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[28%]"
+                  style={{
+                    background: 'linear-gradient(to bottom, transparent, var(--surface))',
+                  }}
+                />
+
+                {/* Caption strip */}
+                <div className="relative z-30 flex items-center justify-between border-t border-[var(--line)] bg-[var(--surface)] px-[1.25rem] py-[1rem]">
+                  <span className="rv-text-eyebrow font-medium uppercase tracking-[0.2em] text-[var(--foreground)]">
+                    Efraim James Talucod
+                  </span>
+                  <span className="rv-text-eyebrow uppercase tracking-[0.18em] text-[var(--muted)]">
+                    Direct Line
+                  </span>
+                </div>
               </div>
 
-              {/* Stats Card */}
-              <div className="absolute -bottom-4 -right-4 md:-bottom-6 md:-right-6 bg-white rounded-2xl p-4 md:p-6 shadow-xl z-30">
-                <div className="grid grid-cols-2 gap-4 md:gap-6">
-                  <div className="text-center">
-                    <div className="text-2xl md:text-3xl font-bold text-gray-900">24h</div>
-                    <div className="text-xs md:text-sm text-gray-600 font-medium">RESPONSE TIME</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-2xl md:text-3xl font-bold text-gray-900">100%</div>
-                    <div className="text-xs md:text-sm text-gray-600 font-medium">SATISFACTION</div>
-                  </div>
+              {/* Response Metrics (24h / 100%) */}
+              <dl className="grid grid-cols-2 border-y border-[var(--line)]">
+                <div className="group py-[1.75rem] pr-[1.5rem]">
+                  <dd className="rv-hover-accent rv-font-display rv-text-h1 leading-none tracking-[-0.01em] tabular-nums">
+                    24H
+                  </dd>
+                  <dt className="mt-[0.65rem] rv-text-eyebrow uppercase tracking-[0.18em] text-[var(--muted)]">
+                    Response Time
+                  </dt>
                 </div>
+                <div className="group border-l border-[var(--line)] py-[1.75rem] pl-[1.5rem]">
+                  <dd className="rv-hover-accent rv-font-display rv-text-h1 leading-none tracking-[-0.01em] tabular-nums">
+                    100%
+                  </dd>
+                  <dt className="mt-[0.65rem] rv-text-eyebrow uppercase tracking-[0.18em] text-[var(--muted)]">
+                    Client Commitment
+                  </dt>
+                </div>
+              </dl>
+
+              {/* Direct Channels */}
+              <div>
+                <p className="mb-[1rem] rv-text-eyebrow uppercase tracking-[0.22em] text-[var(--muted)]">
+                  Direct Channels
+                </p>
+                <ul>
+                  {directChannels.map((channel, idx) => {
+                    const isLast = idx === directChannels.length - 1;
+                    return (
+                      <li
+                        key={channel.label}
+                        className={`border-t border-[var(--line)] py-[1.25rem] ${
+                          isLast ? 'border-b' : ''
+                        }`}
+                      >
+                        <a
+                          href={channel.href}
+                          target={channel.external ? '_blank' : undefined}
+                          rel={channel.external ? 'noreferrer noopener' : undefined}
+                          className="group flex items-baseline justify-between gap-[1rem]"
+                        >
+                          <span className="min-w-0">
+                            <span className="block rv-text-eyebrow uppercase tracking-[0.2em] text-[var(--muted)]">
+                              <span className="text-[var(--accent)]">
+                                {channel.index} /{' '}
+                              </span>
+                              {channel.label}
+                            </span>
+                            <span className="rv-hover-accent mt-[0.35rem] block break-all rv-font-sans rv-text-body font-medium sm:break-normal">
+                              {channel.value}
+                            </span>
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="shrink-0 rv-text-body text-[var(--accent)] transition-transform duration-300 group-hover:translate-x-[3px] group-hover:-translate-y-[2px]"
+                          >
+                            ↗
+                          </span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Contact Information */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <Mail className="w-8 h-8 mx-auto mb-4 text-gray-600" />
-            <h3 className="font-semibold text-gray-900 mb-2 text-sm tracking-wide">EMAIL</h3>
-            <p className="text-gray-600 text-sm">{settings.contactEmail}</p>
-          </div>
-          <div className="text-center">
-            <Phone className="w-8 h-8 mx-auto mb-4 text-gray-600" />
-            <h3 className="font-semibold text-gray-900 mb-2 text-sm tracking-wide">PHONE</h3>
-            <p className="text-gray-600 text-sm">{settings.contactPhoneDisplay}</p>
-          </div>
-          <div className="text-center">
-            <MapPin className="w-8 h-8 mx-auto mb-4 text-gray-600" />
-            <h3 className="font-semibold text-gray-900 mb-2 text-sm tracking-wide">LOCATION</h3>
-            <p className="text-gray-600 text-sm">{settings.contactLocationShort}</p>
-          </div>
-        </div>
-      </div>
+        {/* Matching 3-Column Editorial Footer Bar */}
+        <footer className="px-[var(--gutter)]">
+          <div className="grid grid-cols-1 gap-[2.5rem] border-t border-[var(--line)] py-[3rem] lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <p className="rv-font-display rv-text-h2 uppercase leading-none tracking-[-0.01em] text-[var(--foreground)]">
+                Efraim James
+              </p>
+              <p className="mt-[1rem] rv-text-eyebrow uppercase tracking-[0.22em] text-[var(--muted)]">
+                {settings.contactLocationFull}
+              </p>
+            </div>
 
-      {/* Use existing Footer component */}
-      <Footer />
+            <nav aria-label="Social" className="lg:col-span-3">
+              <ul className="flex flex-col gap-[0.75rem]">
+                {socialLinks.map((social) => (
+                  <li key={social.label}>
+                    <a
+                      href={social.href}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="rv-social-link rv-text-body"
+                    >
+                      {social.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div className="lg:col-span-3 lg:text-right">
+              <p className="rv-text-eyebrow uppercase tracking-[0.18em] text-[var(--muted)]">
+                {settings.copyrightText}
+              </p>
+            </div>
+          </div>
+        </footer>
+      </main>
     </div>
   );
 };
 
-export default Contact;
+export default ContactPage;
